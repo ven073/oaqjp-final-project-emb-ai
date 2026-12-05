@@ -1,79 +1,160 @@
-# Final project
+Detección de emociones en textos
+¿De qué va este proyecto?
+La idea de este proyecto es bastante sencilla. Tenemos una página web en la que podemos escribir una frase en inglés y comprobar qué emoción predomina en ella.
 
-Esta aplicación recibe un texto en inglés y muestra las puntuaciones de cinco emociones: ira, asco, miedo, alegría y tristeza. También indica cuál tiene la puntuación más alta.
+Por ejemplo, si escribimos I am very happy today, lo normal sería que la aplicación identificara la alegría como la emoción principal.
 
-El análisis lo hace un modelo ya preparado de **Watson NLP**. El código de este proyecto se encarga de enviarle el texto, organizar su respuesta y mostrarla en una página web con Flask.
+El programa analiza cinco emociones:
+- Anger: ira o enfado.
+- Disgust: asco.
+- Fear: miedo.
+- Joy: alegría.
+- Sadness: tristeza.
+La aplicación muestra la puntuación de cada emoción y nos dice cuál ha obtenido el valor más alto. Eso no significa que pueda saber realmente cómo se siente una persona, sino que interpreta el texto que hemos escrito.
 
-## Probar la aplicación
+El nombre del proyecto es Final project y está desarrollado utilizando Python, Flask y Watson NLP.
+¿Qué herramientas se utilizan?
+Herramienta	¿Para qué sirve?
+Python	Para organizar los datos y trabajar con los resultados.
+Flask	Para conectar la página web con el código de Python.
+Watson NLP	Para analizar el texto y obtener las puntuaciones de las emociones.
+Requests	Para enviar las peticiones al servicio de Watson.
+JSON	Es el formato en el que recibimos los datos del servicio.
+Unittest	Para comprobar que el programa devuelve los resultados esperados.
+PyLint	Para revisar la calidad del código y detectar posibles problemas.
 
-En el entorno Theia de Skills Network:
 
-```bash
-cd /home/project
-git clone https://github.com/ven073/oaqjp-final-project-emb-ai.git final_project
-cd final_project
+¿Cómo funciona todo esto?
+Aunque intervienen varias herramientas, el proceso es bastante fácil de seguir:
+1. Escribimos una frase en inglés en el cuadro de texto de la página.
+2. Al pulsar el botón, la página envía la frase al servidor Flask.
+3. Flask llama a la función emotion_detector.
+4. Esta función envía el texto a Watson para que lo analice.
+5. Watson devuelve las puntuaciones de las cinco emociones.
+6. Python compara las puntuaciones y selecciona la mayor.
+7. Finalmente, vemos los resultados en la página web.
+Una cosa que conviene entender es que se hacen dos peticiones diferentes. La página utiliza una petición GET para comunicarse con Flask, mientras que Python utiliza una petición POST para enviar el texto a Watson.
+
+En otras palabras, la página pide un resultado al servidor y el servidor se encarga de solicitar el análisis a Watson.
+Los archivos del proyecto
+Cada archivo tiene una tarea distinta. Esto permite tener el código más organizado y facilita encontrar las cosas cuando necesitamos revisarlas.
+Archivo	¿Qué hace?
+emotion_detection.py	Envía el texto a Watson, recoge las puntuaciones y busca la emoción principal.
+__init__.py	Permite importar la función desde el paquete EmotionDetection.
+server.py	Recibe las peticiones de la página y prepara la respuesta que verá el usuario.
+test_emotion_detection.py	Comprueba si el programa devuelve la emoción esperada en cinco ejemplos.
+index.html	Contiene la estructura de la página web.
+mywebscript.js	Se encarga de enviar el texto al servidor y mostrar el resultado.
+
+
+La carpeta EmotionDetection agrupa el código relacionado con el análisis de emociones. De esta manera podemos utilizar la función desde otros archivos sin tener que copiarla cada vez.
+La parte principal del programa
+La función emotion_detector es la que se encarga de gestionar el análisis.
+
+Lo primero que hace es recibir el texto y quitar los espacios que pueda tener al principio o al final. Después prepara los datos en el formato que necesita Watson y envía la petición.
+
+En esa petición se utiliza timeout=30. Esto establece tiempos de espera de conexión y lectura de 30 segundos, en lugar de dejar que el programa espere indefinidamente. No significa necesariamente que toda la operación tenga un límite total de 30 segundos.
+
+Watson devuelve la información en formato JSON. Para poder trabajar con ella desde Python se utiliza json.loads(), que convierte ese texto JSON en estructuras de datos de Python.
+
+Después se accede a emotionPredictions, se selecciona la primera predicción y se recuperan las puntuaciones.
+¿Cómo sabemos cuál es la emoción principal?
+Estas son las dos líneas que se encargan de hacerlo:
+result = {name: scores[name] for name in names}
+result["dominant_emotion"] = max(result, key=result.get)
+La primera línea crea un diccionario con las cinco emociones y sus respectivas puntuaciones.
+
+Un diccionario en Python nos permite guardar información asociando un nombre a un valor. En este caso, el nombre es la emoción y el valor es su puntuación.
+
+La segunda línea utiliza max() para buscar la puntuación más alta y guarda el nombre de esa emoción en dominant_emotion. Si dos emociones tienen exactamente la misma puntuación máxima, se selecciona la primera que aparece en el diccionario.
+Un ejemplo
+En la prueba guardada de la tarea 3 se utilizó esta frase:
+I am so happy I am doing this.
+La emoción principal fue joy, con una puntuación de 0.9947189.
+
+Los nombres que utiliza el programa para devolver los resultados son anger, disgust, fear, joy, sadness y dominant_emotion. Los mantenemos en inglés porque son las claves que utiliza el código.
+¿Qué pasa si algo sale mal?
+No siempre vamos a escribir una frase válida. Por ejemplo, podemos pulsar el botón sin haber escrito nada.
+
+En la comprobación guardada con el cuadro de texto vacío, Watson devolvió un error HTTP 400. En ese caso, el programa devolvió las seis claves con el valor None y la página mostró este mensaje:
+Invalid text! Please try again!
+Básicamente, nos está diciendo que el texto no es válido y que debemos intentarlo otra vez.
+
+Es importante no confundir None con 0. Un cero es una puntuación numérica, mientras que None indica que no tenemos un resultado válido.
+
+El programa también contempla posibles problemas de conexión y de lectura de la respuesta. Por ahora, estos errores muestran el mismo mensaje que una entrada vacía, así que desde la página no podemos saber exactamente qué ha fallado. Es un aspecto que se podría mejorar más adelante.
+¿Cómo se comprueba que funciona?
+Para no tener que comprobar todas las frases manualmente, se utiliza el archivo test_emotion_detection.py.
+
+Las pruebas consisten en enviar una frase al servicio y comparar la emoción principal que devuelve con la que esperamos obtener.
+Frase utilizada	Resultado esperado
+I am glad this happened	joy
+I am really mad about this	anger
+I feel disgusted just hearing about this	disgust
+I am so sad about this	sadness
+I am really afraid that this will happen	fear
+
+
+Para hacer estas comparaciones se utiliza assertEqual(), que comprueba si dos valores son iguales.
+
+Según la ejecución guardada del 5 de diciembre de 2026, las cinco pruebas se completaron correctamente.
+Revisión del código con PyLint
+También se revisó el archivo server.py utilizando PyLint. En la salida guardada se obtuvo una puntuación de 10,00/10.
+
+PyLint sirve para detectar posibles errores, problemas de estilo y otras cuestiones relacionadas con la calidad del código.
+
+Hay que tener en cuenta que las pruebas automáticas y PyLint no hacen lo mismo. Las primeras comprueban resultados concretos y PyLint revisa el código sin ejecutar esas frases. Tener un 10/10 no significa que el programa vaya a funcionar perfectamente con cualquier frase o situación.
+¿Cómo puedo poner en marcha la aplicación?
+El proyecto está pensado para ejecutarse en el entorno Theia de Skills Network. Partiendo de que ya tenemos preparada la carpeta del proyecto, estos son los pasos.
+1. Entrar en la carpeta del proyecto
+Abrimos una terminal y escribimos:
+cd /home/project/final_project
+El comando cd sirve para movernos de una carpeta a otra.
+2. Instalar lo necesario
 python3.11 -m pip install -r requirements.txt
+Este comando instala las librerías que aparecen en el archivo requirements.txt, para no tener que instalarlas una por una.
+3. Arrancar el servidor
 python3.11 server.py
-```
+Con esto ponemos en marcha el servidor Flask. Conviene dejar esta terminal abierta mientras utilizamos la aplicación.
+4. Abrir la página web
+Dentro del entorno de Skills Network:
+1. Abrimos Skills Network Toolbox.
+2. Seleccionamos Launch Application.
+3. Introducimos el puerto 5000.
+4. Pulsamos Your Application.
+Debería abrirse la página donde podemos introducir el texto.
+5. Probar una frase
+Podemos empezar escribiendo algo sencillo, como:
+I think I am having fun
+Después pulsamos el botón Run Sentiment Analysis y comprobamos las puntuaciones y la emoción principal.
 
-Si ya tienes la carpeta `final_project`, entra en ella y ejecuta el servidor.
+Aunque el botón se llama así en la plantilla original, lo que estamos haciendo concretamente es un análisis de emociones.
 
-Después abre **Skills Network Toolbox → Launch Application**, escribe **5000** y pulsa **Your Application**. En la web, introduce `I think I am having fun` y pulsa **Run Sentiment Analysis**.
+La aplicación estará disponible mientras el laboratorio y el servidor sigan activos.
+Cómo ejecutar las comprobaciones
+Podemos abrir otra terminal y situarnos en la carpeta del proyecto para lanzar las pruebas sin cerrar el servidor.
 
-La aplicación usa el servicio de Watson indicado por el laboratorio y debe ejecutarse desde Theia. La web estará disponible mientras sigan activos el laboratorio y el proceso del servidor.
-
-## Qué hace cada archivo
-
-| Archivo | Para qué sirve |
-| --- | --- |
-| [emotion_detection.py](EmotionDetection/emotion_detection.py) | Envía el texto a Watson y devuelve las cinco puntuaciones y la emoción dominante. |
-| [__init__.py](EmotionDetection/__init__.py) | Importa el módulo dentro del paquete `EmotionDetection`. |
-| [server.py](server.py) | Recibe las peticiones de la web y prepara el resultado que se muestra. |
-| [test_emotion_detection.py](test_emotion_detection.py) | Comprueba las cinco frases y emociones que pide el ejercicio. |
-| [index.html](templates/index.html) y [mywebscript.js](static/mywebscript.js) | Son la interfaz que proporciona el repositorio original. |
-
-Las claves de la respuesta mantienen los nombres que pide el laboratorio: `anger`, `disgust`, `fear`, `joy`, `sadness` y `dominant_emotion`.
-
-## Comprobar el funcionamiento
-
-```bash
+Para ejecutar las pruebas automáticas:
 python3.11 test_emotion_detection.py
+Para revisar el código del servidor:
 python3.11 -m pylint server.py
-python3.11 -m pylint EmotionDetection/emotion_detection.py test_emotion_detection.py
-```
+Son dos comandos diferentes porque cada uno comprueba una cosa distinta.
+En resumen
+La aplicación recoge una frase en inglés, se la envía a Watson y recibe cinco puntuaciones. Python compara esos valores para saber cuál es la emoción que más destaca y Flask se encarga de mostrar el resultado en la página web.
 
-En la ejecución guardada del **5 de diciembre de 2026**:
+Si no se obtiene una respuesta válida, aparece un mensaje de error. También tenemos unas pruebas automáticas para comprobar los cinco ejemplos del ejercicio y una herramienta para revisar el código.
 
-- Pasaron las cinco pruebas con el servicio real de Watson, también después de añadir el manejo de errores.
-- PyLint dio **10,00/10** en el servidor y en el análisis del módulo y las pruebas.
-- Watson respondió con **HTTP 400** al recibir texto vacío. La función devolvió las seis claves con valor `None` y la web mostró `Invalid text! Please try again!`.
-
-Puedes consultar las [pruebas guardadas](submission/terminal/final_tests.txt), la [salida de PyLint](submission/terminal/8b_static_code_analysis.txt) y la [comprobación de entrada vacía](submission/terminal/7_error_handling_verification.txt). Estos resultados corresponden a esas ejecuciones.
-
-## Entenderlo y preparar la entrega
-
-La [guía de comprensión](GUIA_COMPRENSION.md) explica el recorrido del texto, las partes principales del código y las preguntas que conviene saber responder.
-
-En [ENTREGA.md](ENTREGA.md) están los enlaces y archivos de cada apartado. Las **16 capturas** se encuentran en [submission/screenshots](submission/screenshots). Las versiones de los pasos intermedios se conservan en [submission/code](submission/code); el código final está en `EmotionDetection` y `server.py`.
-
-## Apoyo utilizado
-
-En la preparación de este proyecto se utilizó **ChatGPT** para generar y revisar el código, organizar la documentación y ejecutar las comprobaciones del laboratorio mediante herramientas. Las capturas y salidas guardadas proceden de ejecuciones reales.
-
-Esta guía está pensada para revisar y comprender el trabajo antes de utilizarlo en una entrega. La ayuda recibida debe declararse de acuerdo con las condiciones del curso.
-
-## Referencias oficiales consultadas
-
-1. [IBM Skills Network: repositorio original](https://github.com/ibm-developer-skills-network/oaqjp-final-project-emb-ai).
-2. [Requests: solicitudes HTTP y respuestas JSON](https://requests.readthedocs.io/en/latest/user/quickstart/).
-3. [Requests: tiempos de espera](https://requests.readthedocs.io/en/latest/user/advanced/#timeouts).
-4. [Python 3.11: módulos y paquetes](https://docs.python.org/3.11/tutorial/modules.html).
-5. [Python 3.11: JSON](https://docs.python.org/3.11/library/json.html).
-6. [Python 3.11: unittest](https://docs.python.org/3.11/library/unittest.html).
-7. [Python 3.11: max y otras funciones incorporadas](https://docs.python.org/3.11/library/functions.html#max).
-8. [Flask: rutas, solicitudes y plantillas](https://flask.palletsprojects.com/en/stable/quickstart/).
-9. [Flask: pruebas y cliente HTTP](https://flask.palletsprojects.com/en/stable/testing/).
-10. [PyLint: ejecución del análisis](https://pylint.readthedocs.io/en/stable/user_guide/usage/run.html).
-11. [Python: guía de estilo PEP 8](https://peps.python.org/pep-0008/).
-
-Se mantiene la licencia Apache 2.0 del repositorio original.
+Lo interesante de este proyecto es que permite entender cómo una página web, un programa en Python y un servicio externo pueden trabajar juntos sin necesidad de desarrollar desde cero un sistema de análisis de emociones.
+Documentación de consulta
+Estos enlaces sirven para ampliar las explicaciones anteriores:
+- Repositorio original del ejercicio de IBM
+- Módulos y paquetes de Python
+- Diccionarios en Python
+- Función max()
+- Módulo JSON
+- Guía básica de Requests
+- Tiempos de espera en Requests
+- Documentación de Flask
+- Pruebas con unittest
+- Documentación de PyLint
+- Códigos de respuesta HTTP
