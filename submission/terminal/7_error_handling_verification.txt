@@ -1,0 +1,13 @@
+{
+  "watson_blank_status": 400,
+  "blank_result": {
+    "anger": null,
+    "disgust": null,
+    "fear": null,
+    "joy": null,
+    "sadness": null,
+    "dominant_emotion": null
+  },
+  "missing_parameter_http_status": 200,
+  "interface_message": "Invalid text! Please try again!"
+}
