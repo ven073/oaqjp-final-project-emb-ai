@@ -2,7 +2,7 @@
 
 Nombre del proyecto: **Final project**.
 
-Para repasar el funcionamiento antes de preparar la entrega, utiliza la [guía de comprensión](GUIA_COMPRENSION.md). El [README](README.md#apoyo-utilizado) detalla el apoyo de ChatGPT utilizado en la preparación del trabajo.
+Para repasar el funcionamiento antes de preparar la entrega, utiliza la [guía de comprensión](GUIA_COMPRENSION.md).
 
 ## Enlaces solicitados
 
