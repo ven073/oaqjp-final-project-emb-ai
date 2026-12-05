@@ -2,6 +2,8 @@
 
 Nombre del proyecto: **Final project**.
 
+Para repasar el funcionamiento antes de preparar la entrega, utiliza la [guía de comprensión](GUIA_COMPRENSION.md). El [README](README.md#apoyo-utilizado) detalla el apoyo de ChatGPT utilizado en la preparación del trabajo.
+
 ## Enlaces solicitados
 
 - Tarea 1: [README.md](https://github.com/ven073/oaqjp-final-project-emb-ai/blob/main/README.md).
